@@ -41,6 +41,10 @@ public class OrdersGoodsService {
 
       var quantity = addGood.quantity();
 
+      if (quantity == null || quantity <= 0) {
+        throw new WarehouseAppException("Количество товара должно быть больше нуля");
+      }
+
       if (quantity > good.getBalance()) {
         throw new WarehouseAppException(
             String.format("Недостаточно товара на складе. Максимально доступно %s единиц для списания.", good.getBalance()));
@@ -117,7 +121,7 @@ public class OrdersGoodsService {
   private static GoodEntity checkGoodAndSetNewBalance(OrdersGoodsEntity orderGood, Long newQuantity) {
     final var orderQuantity = orderGood.getQuantity();
 
-    if (orderQuantity <= 0) {
+    if (newQuantity == null || newQuantity <= 0) {
       throw new WarehouseAppException("Новое количество не может быть меньше или равно нулю. Если нет необходимости в оформлении данной позиции - удалите");
     }
 
