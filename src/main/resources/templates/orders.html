@@ -137,7 +137,7 @@
             </div>
         </div>
 
-        <div class="table-container" id="orderDetailsModal" style="display: none">
+        <div th:fragment="details" class="table-container" id="orderDetailsModal" style="display: none">
             <h3>Детали заказа</h3>
             <table id="orderGoodsTable">
                 <thead>
@@ -255,7 +255,7 @@
             </div>
         </div>
 
-        <div class="table-container" id="newOrderDetailsModal" style="display: none;">
+        <div th:fragment="creation" class="table-container" id="newOrderDetailsModal" style="display: none;">
             <h3>Детали нового заказа</h3>
             <form id="newOrderForm">
                 <div class="form-group">
@@ -278,7 +278,7 @@
                 </table>
                 <div class="form-buttons">
                     <button type="button" onclick="toggleNewOrderAddGoodForm()">Добавить товар</button>
-                    <button type="button" class="btn-success" onclick="submitOrder()">Подтвердить заказ</button>
+                    <button type="button" class="btn-success" onclick="submitOrder()">Создать заказ</button>
                     <button type="button" class="btn-danger" onclick="closeNewOrderDetailsModal()">Закрыть</button>
                 </div>
             </form>
@@ -393,6 +393,7 @@
 <script src="/js/order-items.js"></script>
 <script src="/js/orders-pagination.js"></script>
 <script src="/js/api.js"></script>
+<script src="/js/order-editor.js"></script>
 <script>
 
     function closeNewAddGoodForm() {
@@ -593,34 +594,6 @@
         renderNewAddedGoods();
     }
 
-    function submitOrder() {
-        const companyId = document.getElementById('companySelect').value;
-        if (!companyId) {
-            alert('Выберите компанию!');
-            return;
-        }
-
-        if (goodsToNewOrderAdd.length === 0) {
-            alert('Добавьте хотя бы один товар.');
-            return;
-        }
-
-        const createOrderDto = {
-            companyId: parseInt(companyId, 10),
-            goodOrders: goodsToNewOrderAdd.map(item => ({
-                goodId: item.goodId,
-                quantity: item.quantity,
-            })),
-        };
-
-        postOrder('/orders/create', createOrderDto).then(() => {
-            alert('Заказ успешно создан!');
-            goodsToNewOrderAdd = [];
-            document.getElementById('newOrderDetailsModal').style.display = 'none';
-            renderNewAddedGoods();
-            updateOrderDetailsWithGoods();
-        }, showOrderError);
-    }
 
     function updateOrderDetailsWithGoods() {
         const tableBody = document.querySelector('#newOrderDetailsModal tbody');
@@ -765,25 +738,6 @@
         console.log('Очередь изменений:', changesQueue);
     }
 
-    function saveAllChanges() {
-        if (changesQueue.length === 0) {
-            alert('Нет изменений для сохранения.');
-            viewOrderDetails(currentOrderId);
-        } else {
-            postOrder('/orders/change', changesQueue).then(() => {
-                alert('Изменения сохранены');
-                changesQueue = [];
-                viewOrderDetails(currentOrderId);
-            }, showOrderError);
-        }
-    }
-
-    function deleteGoods(goodsId) {
-        postOrder(`/orders/delete-good?ordersGoodsId=${goodsId}`).then(() => {
-            alert('Товар успешно удалён');
-            viewOrderDetails(currentOrderId);
-        }, showOrderError);
-    }
 
 
     let categoriesList = [];
@@ -898,21 +852,6 @@
         renderAddedProducts();
     }
 
-    function confirmAddGoods() {
-        if (goodsToAdd.length === 0) {
-            alert('Нет изменений для сохранения.');
-            viewOrderDetails(currentOrderId);
-        }
-
-        postOrder('/orders/add-goods', goodsToAdd).then(() => {
-            alert('Изменения успешно сохранены!');
-            goodsToAdd = [];
-            renderAddedProducts();
-            closeAddGoodForm();
-            toggleAddGoodFormVisibility();
-            viewOrderDetails(currentOrderId);
-        }, showOrderError);
-    }
 
     function renderAddedProducts() {
         const tableBody = document.querySelector('#addedGoodsTable tbody');

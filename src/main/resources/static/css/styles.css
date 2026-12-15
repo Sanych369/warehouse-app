@@ -799,21 +799,15 @@ button, input, select {
     background-color: #cc0000;
 }
 
-#orderDetailsModal .form-buttons {
+:is(#orderDetailsModal, #addGoodFormContainer) .form-buttons {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
     margin-top: 20px;
 }
 
-#addGoodFormContainer .form-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-#orderDetailsModal .form-buttons button {
+:is(#orderDetailsModal, #addGoodFormContainer) .form-buttons button {
     padding: 12px 20px;
     font-size: 16px;
     border-radius: 6px;
@@ -821,13 +815,23 @@ button, input, select {
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
-#addGoodFormContainer .form-buttons button {
-    padding: 12px 20px;
-    font-size: 16px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+
+:is(#orderDetailsModal, #addGoodFormContainer, #newOrderDetailsModal) {
+    box-sizing: border-box;
+    padding: clamp(16px, 4vw, 40px);
+}
+
+:is(#orderDetailsModal, #newOrderDetailsModal) .form-buttons button:focus-visible {
+    outline: 3px solid #173e73;
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    :is(#orderDetailsModal, #newOrderDetailsModal, #addGoodFormContainer) .form-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+    }
 }
 
 #orderDetailsModal .form-buttons button:first-child {
