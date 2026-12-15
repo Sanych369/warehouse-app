@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Управление заказами</title>
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/orders.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
@@ -299,25 +300,9 @@
                 <button onclick="setAmountNewOrderGoodsPerPage(30)">30</button>
             </div>
 
-            <div class="hide-table-btn-container">
-                <button class="hide-table-btn" onclick="toggleNewAddGoodFormVisibility()">Скрыть таблицу</button>
-            </div>
-        </div>
-        <div class="add-form" id="newAddedGoodsForm" style="display: none; margin-top: 20px;">
-            <h4>Добавленные товары</h4>
-            <table id="newAddedGoodsTable">
-                <thead>
-                <tr>
-                    <th>Товар</th>
-                    <th>Количество</th>
-                    <th>Действия</th>
-                </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-            <div class="form-buttons">
-                <button class="btn-success" type="button" onclick="confirmNewAddGoods()">Подтвердить изменения</button>
-                <button class="btn-danger" type="button" onclick="closeNewAddGoodForm()">Закрыть форму добавления</button>
+            <div class="draft-bar">
+                <output class="draft-total" aria-live="polite"></output>
+                <button type="button" onclick="toggleNewAddGoodFormVisibility()">К заказу →</button>
             </div>
         </div>
     </div>
@@ -330,14 +315,10 @@
 <script src="/js/order-editor.js"></script>
 <script>
 
-    function closeNewAddGoodForm() {
-        let form = document.getElementById("newAddedGoodsForm");
-        form.style.display = "none";
-    }
-
     function showAddOrders() {
         const tableContainer = document.getElementById('newOrderDetailsModal');
         tableContainer.style.display = tableContainer.style.display === 'none' ? 'block' : 'none';
+        refreshTotals();
         loadCompanies();
     }
 
@@ -350,12 +331,15 @@
         getJson('/companies/list/active')
             .then(companies => {
                 const companySelect = document.getElementById("companySelect");
+                const previous = companySelect.value;
+                companySelect.options.length = 1;
                 companies.forEach(company => {
                     const option = document.createElement("option");
                     option.value = company.id;
                     option.textContent = company.name;
                     companySelect.appendChild(option);
                 });
+                if (previous) companySelect.value = previous;
             })
             .catch(error => {
                 console.error('Ошибка при загрузке компаний:', error);
@@ -382,27 +366,11 @@
                 const tableBody = document.querySelector('#newGoodsTable tbody');
                 tableBody.innerHTML = '';
 
-                data.content.forEach(good => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                <td>${good.name}</td>
-                <td>${good.category.name}</td>
-                <td>${good.salePrice}</td>
-                <td>${good.balance}</td>
-                <td>
-                    <input type="number" id="quantity_${good.id}" value="1" min="1" max="${good.balance}" style="width: 60px;" />
-                </td>
-                <td>
-                    <button class="add-button" onclick="(() => addGoodToNewOrder(${good.id}))()">Добавить</button>
-                </td>
-            `;
-                    tableBody.appendChild(row);
-                });
+                data.content.forEach(good => renderCatalogRow(tableBody, good));
                 document.getElementById('newGoodPageInfo').textContent = `Страница ${data.number + 1} из ${data.totalPages}`;
                 currentNewOrdersGoodsPage = data.number;
                 totalNewOrderGoodsPages = data.totalPages;
 
-                document.getElementById('newAddGoodFormContainer').style.display = 'block';
             })
             .catch(error => console.error('Ошибка загрузки товаров:', error));
     }
@@ -467,108 +435,6 @@
     function toggleNewAddGoodFormVisibility() {
         const tableContainer = document.getElementById('newAddGoodFormContainer');
         tableContainer.style.display = tableContainer.style.display === 'none' ? 'block' : 'none';
-    }
-
-    let goodsToNewOrderAdd = [];
-
-    function addGoodToNewOrder(goodId) {
-        const quantityInput = document.getElementById(`quantity_${goodId}`);
-        let quantity = parseInt(quantityInput.value, 10);
-
-        if (quantity <= 0) {
-            alert('Количество должно быть больше 0');
-            return;
-        }
-
-        const existingGood = goodsToNewOrderAdd.find(item => item.goodId === goodId);
-        if (existingGood) {
-            existingGood.quantity += quantity;
-        } else {
-            goodsToNewOrderAdd.push({ goodId, quantity });
-        }
-
-        quantityInput.value = 1;
-        renderNewAddedGoods();
-        updateOrderDetailsWithGoods();
-    }
-
-    function renderNewAddedGoods() {
-        const tableBody = document.querySelector('#newAddedGoodsTable tbody');
-        tableBody.innerHTML = '';
-
-        goodsToNewOrderAdd.forEach((item, index) => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-            <td>Товар ${item.goodId}</td>
-            <td>
-                <input type="number" min="1" value="${item.quantity}" onchange="updateNewGoodQuantity(${index}, this.value)">
-            </td>
-            <td>
-                <button type="button" class="delete-button" onclick="removeNewGood(${index})">Удалить</button>
-            </td>
-        `;
-            tableBody.appendChild(row);
-        });
-
-        document.getElementById('newAddedGoodsForm').style.display = goodsToNewOrderAdd.length > 0 ? 'block' : 'none';
-    }
-
-    function updateNewGoodQuantity(index, quantity) {
-        const updatedQuantity = parseInt(quantity, 10);
-        if (updatedQuantity > 0) {
-            goodsToNewOrderAdd[index].quantity = updatedQuantity;
-        } else {
-            alert('Количество должно быть больше 0');
-        }
-        renderNewAddedGoods();
-    }
-
-    function removeNewGood(index) {
-        goodsToNewOrderAdd.splice(index, 1);
-        renderNewAddedGoods();
-    }
-
-
-    function updateOrderDetailsWithGoods() {
-        const tableBody = document.querySelector('#newOrderDetailsModal tbody');
-        tableBody.innerHTML = '';
-
-        goodsToNewOrderAdd.forEach((item, index) => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-            <td>Товар ${item.goodId}</td>
-            <td>
-                <input type="number" min="1" value="${item.quantity}"
-                       onchange="updateOrderDetailsQuantity(${index}, this.value)">
-            </td>
-            <td>
-                <button type="button" class="delete-button" onclick="removeGoodFromOrder(${index})">Удалить</button>
-            </td>
-        `;
-            tableBody.appendChild(row);
-        });
-    }
-
-    function updateOrderDetailsQuantity(index, quantity) {
-        const updatedQuantity = parseInt(quantity, 10);
-        if (updatedQuantity > 0) {
-            goodsToNewOrderAdd[index].quantity = updatedQuantity;
-        } else {
-            alert('Количество должно быть больше 0');
-        }
-        updateOrderDetailsWithGoods();
-    }
-
-    function confirmNewAddGoods() {
-        document.getElementById('newAddedGoodsForm').style.display = 'none';
-        updateOrderDetailsWithGoods();
-        alert('Изменения подтверждены!');
-    }
-
-    function removeGoodFromOrder(index) {
-        goodsToNewOrderAdd.splice(index, 1);
-        updateOrderDetailsWithGoods();
-        renderNewAddedGoods();
     }
 
     let currentOrdersPage = 0;
