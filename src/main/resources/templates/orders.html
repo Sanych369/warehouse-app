@@ -613,30 +613,13 @@
             })),
         };
 
-        fetch('/orders/create', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(createOrderDto),
-        })
-            .then(response => {
-                if (response.status === 201) {
-                    alert('Заказ успешно создан!');
-                    goodsToNewOrderAdd = [];
-                    document.getElementById('newOrderDetailsModal').style.display = 'none';
-                    renderNewAddedGoods();
-                    updateOrderDetailsWithGoods();
-                } else {
-                    return response.json();
-                }
-            })
-            .then(data => {
-                if (data && data.message) {
-                    alert(`${data.message}`);
-                }
-            })
-            .catch(error => console.error('Ошибка создания заказа:', error));
+        postOrder('/orders/create', createOrderDto).then(() => {
+            alert('Заказ успешно создан!');
+            goodsToNewOrderAdd = [];
+            document.getElementById('newOrderDetailsModal').style.display = 'none';
+            renderNewAddedGoods();
+            updateOrderDetailsWithGoods();
+        }, showOrderError);
     }
 
     function updateOrderDetailsWithGoods() {
@@ -787,47 +770,19 @@
             alert('Нет изменений для сохранения.');
             viewOrderDetails(currentOrderId);
         } else {
-            fetch('/orders/change', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(changesQueue)
-            })
-                .then(response => {
-                    if (response.ok) {
-                        alert('Изменения сохранены');
-                        changesQueue = [];
-                        viewOrderDetails(currentOrderId);
-                    } else {
-                        return response.json();
-                    }
-                })
-                .then(data => {
-                    if (data && data.message) {
-                        alert(`${data.message}`);
-                    }
-                })
-                .catch(error => console.error('Ошибка при сохранении изменений:', error));
+            postOrder('/orders/change', changesQueue).then(() => {
+                alert('Изменения сохранены');
+                changesQueue = [];
+                viewOrderDetails(currentOrderId);
+            }, showOrderError);
         }
     }
 
     function deleteGoods(goodsId) {
-        fetch(`/orders/delete-good?ordersGoodsId=${goodsId}`, {
-            method: 'POST'
-        })
-            .then(response => {
-                if (response.ok) {
-                    alert('Товар успешно удалён');
-                    viewOrderDetails(currentOrderId);
-                } else {
-                    return response.json();
-                }
-            })
-            .then(data => {
-                if (data && data.message) {
-                    alert(`${data.message}`);
-                }
-            })
-            .catch(error => console.error('Ошибка при удалении товара:', error));
+        postOrder(`/orders/delete-good?ordersGoodsId=${goodsId}`).then(() => {
+            alert('Товар успешно удалён');
+            viewOrderDetails(currentOrderId);
+        }, showOrderError);
     }
 
 
@@ -949,34 +904,14 @@
             viewOrderDetails(currentOrderId);
         }
 
-        fetch('/orders/add-goods', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(goodsToAdd),
-        })
-            .then(response => {
-                if (response.status === 201) {
-                    alert('Изменения успешно сохранены!');
-                    goodsToAdd = [];
-                    renderAddedProducts();
-                    closeAddGoodForm();
-                    toggleAddGoodFormVisibility();
-                    viewOrderDetails(currentOrderId);
-                } else {
-                    return response.json();
-                }
-            })
-            .then(data => {
-                if (data && data.message) {
-                    alert(`${data.message}`);
-                }
-            })
-            .catch(error => {
-                console.error('Произошла ошибка:', error);
-                alert('Произошла ошибка при обработке запроса. Попробуйте снова.');
-            });
+        postOrder('/orders/add-goods', goodsToAdd).then(() => {
+            alert('Изменения успешно сохранены!');
+            goodsToAdd = [];
+            renderAddedProducts();
+            closeAddGoodForm();
+            toggleAddGoodFormVisibility();
+            viewOrderDetails(currentOrderId);
+        }, showOrderError);
     }
 
     function renderAddedProducts() {
