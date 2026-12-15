@@ -390,6 +390,7 @@
 </main>
 
 
+<script src="/js/order-items.js"></script>
 <script>
 
     function closeNewAddGoodForm() {
@@ -798,22 +799,8 @@
                 return response.json();
             })
             .then(orderGoodsList => {
-                const tableBody = document.querySelector('#orderGoodsTable tbody');
-                tableBody.innerHTML = '';
-
-                orderGoodsList.forEach(orderGoods => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                    <td>${orderGoods.goodName}</td>
-                    <td><input type="number" value="${orderGoods.quantity}" onchange="queueQuantityChange(${orderGoods.id}, this.value)"></td>
-                    <td>${orderGoods.sum}</td>
-                    <td>
-                        <button type="button" class="delete-button" onclick="deleteGoods(${orderGoods.id})">Удалить</button>
-                    </td>
-                `;
-                    tableBody.appendChild(row);
-                });
-
+                changesQueue = [];
+                renderOrderItems(orderGoodsList);
                 document.getElementById('orderDetailsModal').style.display = 'block';
             })
             .catch(error => {
