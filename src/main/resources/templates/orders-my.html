@@ -373,6 +373,7 @@
 
 <script src="/js/order-items.js"></script>
 <script src="/js/orders-pagination.js"></script>
+<script src="/js/api.js"></script>
 <script>
 
     function closeNewAddGoodForm() {
@@ -392,8 +393,7 @@
     }
 
     function loadCompanies() {
-        fetch('/companies/list/active')
-            .then(response => response.json())
+        getJson('/companies/list/active')
             .then(companies => {
                 const companySelect = document.getElementById("companySelect");
                 companies.forEach(company => {
@@ -423,8 +423,7 @@
     let totalNewOrderGoodsPages = 1;
 
     function loadNewOrderGoodsList(name = '', categoryId = '', price = '', balance = '') {
-        fetch(`/goods/goods-for-order?page=${currentNewOrdersGoodsPage}&size=${amountNewOrderGoodsPerPage}&name=${name}&categoryId=${categoryId}&price=${price}&balance=${balance}`)
-            .then(response => response.json())
+        getJson(`/goods/goods-for-order?page=${currentNewOrdersGoodsPage}&size=${amountNewOrderGoodsPerPage}&name=${name}&categoryId=${categoryId}&price=${price}&balance=${balance}`)
             .then(data => {
                 const tableBody = document.querySelector('#newGoodsTable tbody');
                 tableBody.innerHTML = '';
@@ -476,8 +475,7 @@
             return;
         }
 
-        fetch('/categories/list')
-            .then(response => response.json())
+        getJson('/categories/list')
             .then(categories => {
                 console.log(categories);
                 categoriesListForNewOrder = categories;
@@ -680,8 +678,8 @@
     }
 
     function loadOrdersForCurrentUser(company = '', totalAmount = '', dateFrom = '', dateTo = '', sort = '') {
-        const url = `/orders/my?page=${currentOrdersPage}&size=${amountPerPage}&company=${encodeURIComponent(company)}&totalAmount=${encodeURIComponent(totalAmount)}&dateFrom=${encodeURIComponent(dateFrom)}&dateTo=${encodeURIComponent(dateTo)}&sort=${encodeURIComponent(sort)}`;        fetch(url)
-            .then(response => response.json())
+        const url = `/orders/my?page=${currentOrdersPage}&size=${amountPerPage}&company=${encodeURIComponent(company)}&totalAmount=${encodeURIComponent(totalAmount)}&dateFrom=${encodeURIComponent(dateFrom)}&dateTo=${encodeURIComponent(dateTo)}&sort=${encodeURIComponent(sort)}`;
+        getJson(url)
             .then(data => {
                 const tableBody = document.querySelector('#table tbody');
                 tableBody.innerHTML = '';
@@ -745,13 +743,7 @@
     function viewOrderDetails(orderId) {
         currentOrderId = orderId;
 
-        fetch(`/orders/goods?orderId=${orderId}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Ошибка при получении данных');
-                }
-                return response.json();
-            })
+        getJson(`/orders/goods?orderId=${orderId}`)
             .then(orderGoodsList => {
                 changesQueue = [];
                 renderOrderItems(orderGoodsList);
@@ -841,8 +833,7 @@
             return;
         }
 
-        fetch('/categories/list')
-            .then(response => response.json())
+        getJson('/categories/list')
             .then(categories => {
                 categoriesList = categories;
                 renderCategories(categoriesList);
@@ -893,8 +884,7 @@
     let totalGoodsPages = 1;
 
     function loadGoodsList(orderId, name = '', categoryId = '', price = '', balance = '') {
-        fetch(`/goods/goods-for-order?page=${currentGoodsPage}&size=${amountGoodsPerPage}&name=${name}&categoryId=${categoryId}&price=${price}&balance=${balance}`)
-            .then(response => response.json())
+        getJson(`/goods/goods-for-order?page=${currentGoodsPage}&size=${amountGoodsPerPage}&name=${name}&categoryId=${categoryId}&price=${price}&balance=${balance}`)
             .then(data => {
                 const tableBody = document.querySelector('#goodsTable tbody');
                 tableBody.innerHTML = '';
