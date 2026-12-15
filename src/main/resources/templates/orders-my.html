@@ -372,6 +372,7 @@
 </main>
 
 <script src="/js/order-items.js"></script>
+<script src="/js/orders-pagination.js"></script>
 <script>
 
     function closeNewAddGoodForm() {
@@ -451,26 +452,6 @@
                 document.getElementById('newAddGoodFormContainer').style.display = 'block';
             })
             .catch(error => console.error('Ошибка загрузки товаров:', error));
-    }
-
-    function prevNewOrderGoodsPage() {
-        if (currentNewOrdersGoodsPage > 0) {
-            currentNewOrdersGoodsPage--;
-            applyNewOrdersGoodsSearch()
-        }
-    }
-
-    function nextNewOrderGoodsPage() {
-        if (currentNewOrdersGoodsPage < totalNewOrderGoodsPages - 1) {
-            currentNewOrdersGoodsPage++;
-            applyNewOrdersGoodsSearch();
-        }
-    }
-
-    function setAmountNewOrderGoodsPerPage(size) {
-        amountNewOrderGoodsPerPage = size;
-        currentNewOrdersGoodsPage = 0;
-        applyNewOrdersGoodsSearch();
     }
 
     function resetInputForNewOrdersGoods(inputId) {
@@ -731,25 +712,6 @@
             });
     }
 
-    function prevOrdersPage() {
-        if (currentOrdersPage > 0) {
-            currentOrdersPage--;
-            loadOrders();
-        }
-    }
-
-    function nextOrdersPage() {
-        if (currentOrdersPage < totalOrdersPages - 1) {
-            currentOrdersPage++;
-            loadOrders();
-        }
-    }
-
-    function setAmountOrdersPerPage(amount) {
-        amountPerPage = amount;
-        loadOrders();
-    }
-
     function resetInput(inputId) {
         document.getElementById(inputId).value = '';
         applyFilters();
@@ -960,26 +922,6 @@
                 document.getElementById('ordersTableContainer').style.display = 'block';
             })
             .catch(error => console.error('Ошибка загрузки товаров:', error));
-    }
-
-    function prevGoodsPage() {
-        if (currentGoodsPage > 0) {
-            currentGoodsPage--;
-            applyGoodsSearch()
-        }
-    }
-
-    function nextGoodsPage() {
-        if (currentGoodsPage < totalGoodsPages - 1) {
-            currentGoodsPage++;
-            applyGoodsSearch();
-        }
-    }
-
-    function setAmountGoodsPerPage(size) {
-        amountGoodsPerPage = size;
-        currentGoodsPage = 0;
-        applyGoodsSearch();
     }
 
 
